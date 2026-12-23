@@ -8,7 +8,7 @@
   --color-brand-blue-dark:  #C8C8CC;
   --color-brand-purple:     #888899;
   --color-brand-white:      #F5F5F7;
-  --color-brand-muted:      #5C5C6A;
+  --color-brand-muted:      #8A8A98;
   --color-brand-border:     #1C1C24;
   --color-brand-light:      #FAFAFA;
   --color-brand-light-2:    #F2F2F5;
@@ -27,7 +27,24 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
+}
+
+::selection { background: rgba(245,245,247,0.9); color: #020202; }
+
+:focus-visible {
+  outline: 2px solid #F5F5F7;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.white-page :focus-visible { outline-color: #111118; }
+
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24' stroke='%238A8A98' stroke-width='1.8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 2.75rem !important;
 }
 
 body {
@@ -68,6 +85,7 @@ input, select, textarea {
 .font-serif { font-family: 'Instrument Serif', Georgia, serif; }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   [data-aos] {
     transition: none !important;
     animation: none !important;

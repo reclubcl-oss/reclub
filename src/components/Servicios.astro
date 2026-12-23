@@ -3,25 +3,29 @@ const services = [
   {
     n: '01',
     title: 'Sitios Web Profesionales',
+    value: 'Sitio Web',
     description: 'Desarrollo web a medida con diseño moderno y sistema de agendamiento integrado. Solución ideal para clínicas, salones, restaurantes y comercios locales.',
     features: ['Diseño 100% personalizado y responsive', 'Sistema de agendamiento en línea', 'Optimización SEO para Google'],
   },
   {
     n: '02',
     title: 'Fidelización Digital',
-    description: 'Sistema de puntos y recompensas que fortalece la relación con tus clientes. Automatiza tu programa de lealtad y aumenta la frecuencia de visitas.',
-    features: ['Programa de puntos y recompensas', 'App móvil para tus clientes', 'Notificaciones y campañas automáticas'],
+    value: 'Fidelización Digital',
+    description: 'Sistema de puntos y recompensas que fortalece la relación con sus clientes. Automatice su programa de lealtad y aumente la frecuencia de visitas.',
+    features: ['Programa de puntos y recompensas', 'App móvil para sus clientes', 'Notificaciones y campañas automáticas'],
   },
   {
     n: '03',
     title: 'Producción de Contenido',
-    description: 'Fotografía, video y diseño gráfico ejecutado con estándares de calidad para posicionar tu marca en redes sociales y generar confianza.',
+    value: 'Producción de Contenido',
+    description: 'Fotografía, video y diseño gráfico ejecutado con estándares de calidad para posicionar su marca en redes sociales y generar confianza.',
     features: ['Fotografía y video profesional', 'Diseño gráfico para redes sociales', 'Gestión y estrategia de contenido'],
   },
   {
     n: '04',
     title: 'Gestión de Meta Ads',
-    description: 'Campañas en Facebook e Instagram diseñadas para atraer clientes reales. Estrategia, segmentación precisa y optimización continua para maximizar tu retorno.',
+    value: 'Meta Ads',
+    description: 'Campañas en Facebook e Instagram diseñadas para atraer clientes reales. Estrategia, segmentación precisa y optimización continua para maximizar su retorno.',
     features: ['Campañas en Facebook e Instagram', 'Segmentación por audiencia y zona', 'Reportes de resultados mensuales'],
   },
 ];
@@ -45,7 +49,7 @@ const services = [
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-brand-border">
       {services.map((s, i) => (
         <div
-          class="bg-brand-black p-8 sm:p-10 group hover:bg-brand-dark transition-colors duration-300"
+          class="bg-brand-black p-8 sm:p-10 flex flex-col group hover:bg-brand-dark transition-colors duration-300"
           data-aos="fade-up"
           data-aos-delay={i * 60}
         >
@@ -59,12 +63,21 @@ const services = [
           <p class="text-brand-muted text-sm leading-relaxed mb-7">{s.description}</p>
           <ul class="space-y-2.5">
             {s.features.map(f => (
-              <li class="flex items-center gap-3 text-xs text-brand-muted">
+              <li class="flex items-center gap-3 text-sm text-brand-muted">
                 <span class="w-1 h-1 rounded-full bg-brand-muted flex-shrink-0"></span>
                 {f}
               </li>
             ))}
           </ul>
+          <a
+            href="#contact-form"
+            data-servicio={s.value}
+            aria-label={`Cotizar ${s.title}`}
+            class="mt-auto pt-8 self-start inline-flex items-center gap-2 text-sm font-medium text-brand-white"
+          >
+            <span class="border-b border-white/25 group-hover:border-white transition-colors pb-0.5">Cotizar</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+          </a>
         </div>
       ))}
     </div>

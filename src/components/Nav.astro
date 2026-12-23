@@ -1,28 +1,43 @@
 ---
 const base = Astro.url.pathname === '/' ? '' : '/';
+const path = Astro.url.pathname;
+
+const links = [
+  { label: 'Servicios', href: `${base}#servicios`, section: 'servicios' },
+  { label: 'Por qué ReClub', href: `${base}#por-que-reclub`, section: 'por-que-reclub' },
+  { label: 'Portafolio', href: '/portafolio', current: path.startsWith('/portafolio') },
+  { label: 'Sistema 90', href: '/sistema-90', current: path === '/sistema-90' },
+];
 ---
 
 <nav
   id="navbar"
-  class="fixed top-0 w-full z-50 transition-all duration-300 py-5 px-6"
-  style="padding-top: max(1.25rem, env(safe-area-inset-top));"
+  class="fixed top-0 w-full z-50 transition-[background,border-color] duration-300 px-6 border-b border-transparent"
+  style="padding-top: max(1.1rem, env(safe-area-inset-top)); padding-bottom: 1.1rem;"
+  aria-label="Principal"
 >
   <div class="max-w-6xl mx-auto flex items-center justify-between relative">
 
-    <!-- Logo izquierda -->
     <a href="/" class="text-brand-white font-semibold text-lg tracking-tight flex-shrink-0">
       ReClub
     </a>
 
-    <!-- Links centrados (desktop) — posición absoluta para centrado real -->
-    <div class="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
-      <a href={`${base}#servicios`} class="text-brand-muted hover:text-brand-white transition-colors text-sm">Servicios</a>
-      <a href={`${base}#por-que-reclub`} class="text-brand-muted hover:text-brand-white transition-colors text-sm">Por qué ReClub</a>
-      <a href="/portafolio" class={`text-sm transition-colors ${Astro.url.pathname.startsWith('/portafolio') ? 'text-brand-white' : 'text-brand-muted hover:text-brand-white'}`}>Portafolio</a>
-      <a href="/sistema-90" class={`text-sm transition-colors ${Astro.url.pathname === '/sistema-90' ? 'text-brand-white' : 'text-brand-muted hover:text-brand-white'}`}>Sistema 90</a>
-    </div>
+    <ul class="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+      {links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            data-section={l.section}
+            aria-current={l.current ? 'page' : undefined}
+            class="nav-link relative text-sm py-1 transition-colors text-brand-muted hover:text-brand-white aria-[current=page]:text-brand-white data-[active=true]:text-brand-white"
+          >
+            {l.label}
+            <span class="nav-underline" aria-hidden="true"></span>
+          </a>
+        </li>
+      ))}
+    </ul>
 
-    <!-- CTA derecha -->
     <div class="flex items-center gap-3">
       <a
         href={`${base}#contacto`}
@@ -30,29 +45,73 @@ const base = Astro.url.pathname === '/' ? '' : '/';
       >
         Contáctenos
       </a>
-      <!-- Mobile hamburger -->
-      <button id="menu-btn" class="md:hidden text-brand-muted hover:text-brand-white transition-colors p-2" aria-label="Abrir menú">
-        <svg id="icon-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+      <button
+        id="menu-btn"
+        class="md:hidden text-brand-white/80 hover:text-brand-white transition-colors p-2 -mr-2"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg id="icon-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
         </svg>
-        <svg id="icon-close" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 hidden">
+        <svg id="icon-close" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 hidden" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     </div>
   </div>
 
-  <!-- Mobile menu -->
-  <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-brand-border">
-    <div class="flex flex-col gap-4 pt-5 px-2">
-      <a href={`${base}#servicios`} class="mobile-link text-brand-muted hover:text-brand-white transition-colors text-sm">Servicios</a>
-      <a href={`${base}#por-que-reclub`} class="mobile-link text-brand-muted hover:text-brand-white transition-colors text-sm">Por qué ReClub</a>
-      <a href="/portafolio" class="mobile-link text-brand-muted hover:text-brand-white transition-colors text-sm">Portafolio</a>
-      <a href="/sistema-90" class="mobile-link text-brand-muted hover:text-brand-white transition-colors text-sm">Sistema 90</a>
-      <a href={`${base}#contacto`} class="mobile-link mt-2 text-brand-black bg-brand-white text-center py-3 px-5 rounded-full font-semibold text-sm">Contáctenos</a>
+  <div id="mobile-menu" class="md:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-out" style="grid-template-rows: 0fr; opacity: 0;" aria-hidden="true">
+    <div class="overflow-hidden">
+      <ul class="flex flex-col pt-4 mt-4 border-t border-brand-border">
+        {links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              tabindex="-1"
+              aria-current={l.current ? 'page' : undefined}
+              class="mobile-link flex items-center justify-between py-3.5 text-base text-brand-muted hover:text-brand-white aria-[current=page]:text-brand-white transition-colors border-b border-brand-border/60"
+            >
+              {l.label}
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5 opacity-50" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a
+        href={`${base}#contacto`}
+        tabindex="-1"
+        class="mobile-link mt-5 mb-2 block text-brand-black bg-brand-white text-center py-3.5 px-5 rounded-full font-semibold text-sm"
+      >
+        Contáctenos
+      </a>
     </div>
   </div>
 </nav>
+
+<style>
+  .nav-underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .nav-link:hover .nav-underline,
+  .nav-link[data-active='true'] .nav-underline,
+  .nav-link[aria-current='page'] .nav-underline {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-underline,
+    #mobile-menu { transition: none; }
+  }
+</style>
 
 <script>
   const nav = document.getElementById('navbar') as HTMLElement;
@@ -60,31 +119,65 @@ const base = Astro.url.pathname === '/' ? '' : '/';
   const mobileMenu = document.getElementById('mobile-menu') as HTMLElement;
   const iconOpen = document.getElementById('icon-open') as HTMLElement;
   const iconClose = document.getElementById('icon-close') as HTMLElement;
+  const mobileLinks = mobileMenu.querySelectorAll<HTMLAnchorElement>('a');
 
+  let menuOpen = false;
+
+  function paint() {
+    const solid = window.scrollY > 40 || menuOpen;
+    nav.style.background = solid ? 'rgba(2,2,2,0.9)' : '';
+    nav.style.backdropFilter = solid ? 'blur(20px)' : '';
+    nav.style.setProperty('-webkit-backdrop-filter', solid ? 'blur(20px)' : '');
+    nav.style.borderBottomColor = solid ? 'rgba(255,255,255,0.06)' : 'transparent';
+  }
+
+  function setMenu(open: boolean) {
+    menuOpen = open;
+    mobileMenu.style.gridTemplateRows = open ? '1fr' : '0fr';
+    mobileMenu.style.opacity = open ? '1' : '0';
+    mobileMenu.setAttribute('aria-hidden', String(!open));
+    mobileLinks.forEach((a) => a.setAttribute('tabindex', open ? '0' : '-1'));
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    iconOpen.classList.toggle('hidden', open);
+    iconClose.classList.toggle('hidden', !open);
+    paint();
+  }
+
+  let ticking = false;
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 60) {
-      nav.style.background = 'rgba(2,2,2,0.88)';
-      nav.style.backdropFilter = 'blur(20px)';
-      nav.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
-    } else {
-      nav.style.background = '';
-      nav.style.backdropFilter = '';
-      nav.style.borderBottom = '';
-    }
-  });
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { paint(); ticking = false; });
+  }, { passive: true });
+  paint();
 
-  menuBtn?.addEventListener('click', () => {
-    const isHidden = mobileMenu.classList.contains('hidden');
-    mobileMenu.classList.toggle('hidden', !isHidden);
-    iconOpen.classList.toggle('hidden', !isHidden);
-    iconClose.classList.toggle('hidden', isHidden);
+  menuBtn.addEventListener('click', () => setMenu(!menuOpen));
+  mobileLinks.forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuOpen) { setMenu(false); menuBtn.focus(); }
   });
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
 
-  document.querySelectorAll('.mobile-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      mobileMenu.classList.add('hidden');
-      iconOpen.classList.remove('hidden');
-      iconClose.classList.add('hidden');
-    });
-  });
+  // Resalta el link de la sección visible
+  const sectionLinks = document.querySelectorAll<HTMLAnchorElement>('.nav-link[data-section]');
+  const targets = [...sectionLinks]
+    .map((a) => document.getElementById(a.dataset.section!))
+    .filter((el): el is HTMLElement => !!el);
+
+  if (targets.length) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        sectionLinks.forEach((a) => a.setAttribute('data-active', String(a.dataset.section === entry.target.id)));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    targets.forEach((t) => io.observe(t));
+
+    const contacto = document.getElementById('contacto');
+    const hero = document.querySelector('main > section');
+    [contacto, hero].forEach((el) => el && new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) sectionLinks.forEach((a) => a.setAttribute('data-active', 'false'));
+    }, { rootMargin: '-45% 0px -50% 0px' }).observe(el));
+  }
 </script>
