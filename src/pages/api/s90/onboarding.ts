@@ -14,8 +14,17 @@ export const POST: APIRoute = async ({ request }) => {
     const form = await request.formData();
     for (const [key, value] of form.entries()) {
       if (key === 'logo' && value instanceof File && value.size > 0) {
-        const blob = await put(`onboarding/logo-${Date.now()}-${value.name}`, value, { access: 'public' });
-        logoUrl = blob.url;
+        // Token explícito: sin él, el SDK usa BLOB_STORE_ID, que apunta a un store privado
+        try {
+          const blob = await put(`onboarding/logo-${Date.now()}-${value.name}`, value, {
+            access: 'public',
+            token: import.meta.env.BLOB_READ_WRITE_TOKEN as string,
+          });
+          logoUrl = blob.url;
+        } catch (err) {
+          console.error('Error al subir logo de onboarding:', err);
+          data.logo_error = value.name;
+        }
       } else if (key === 'treatments') {
         try { data[key] = JSON.parse(value as string); } catch { data[key] = value; }
       } else {

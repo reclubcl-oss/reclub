@@ -179,7 +179,7 @@ const clinic = Astro.url.searchParams.get('clinic') ?? '';
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
               </svg>
               <p class="text-sm text-brand-muted">Logo o fotos de la clínica</p>
-              <p class="text-xs text-brand-muted/60 mt-1">JPG, PNG o PDF</p>
+              <p class="text-xs text-brand-muted/60 mt-1">JPG, PNG o PDF · máx. 4 MB</p>
               <p id="logoFileName" class="text-xs text-brand-white mt-2 hidden"></p>
             </label>
           </div>
@@ -255,8 +255,14 @@ document.querySelectorAll('.toggle-instr').forEach(btn => {
 
 // Mostrar nombre del archivo subido
 document.getElementById('logoInput')?.addEventListener('change', (e) => {
-  const file = (e.target as HTMLInputElement).files?.[0];
+  const input = e.target as HTMLInputElement;
   const el = document.getElementById('logoFileName')!;
+  // Vercel rechaza solicitudes de más de 4,5 MB
+  if (input.files?.[0] && input.files[0].size > 4 * 1024 * 1024) {
+    input.value = '';
+    alert('El archivo supera los 4 MB. Elige uno más liviano o envíalo después por WhatsApp.');
+  }
+  const file = input.files?.[0];
   if (file) { el.textContent = file.name; el.classList.remove('hidden'); }
   else { el.classList.add('hidden'); }
 });
@@ -305,6 +311,7 @@ document.getElementById('onboardingForm')?.addEventListener('submit', async (e) 
   } catch {
     btn.disabled = false;
     btn.textContent = 'Enviar formulario';
+    alert('No pudimos enviar el formulario. Revisa tu conexión e intenta de nuevo.');
   }
 });
 </script>
