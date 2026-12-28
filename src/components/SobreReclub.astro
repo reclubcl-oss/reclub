@@ -7,7 +7,8 @@ let aboutName = 'Benjamín Tapia';
 try {
   const rows = await sql`SELECT key, value FROM site_config WHERE key IN ('about_photo_url','about_name')`;
   for (const row of rows as any[]) {
-    if (row.key === 'about_photo_url') aboutPhotoUrl = row.value;
+    // Las fotos del almacenamiento anterior ya no están disponibles: se muestra la silueta hasta subir otra.
+    if (row.key === 'about_photo_url' && !String(row.value).includes('blob.vercel-storage.com')) aboutPhotoUrl = row.value;
     if (row.key === 'about_name') aboutName = row.value;
   }
 } catch {}
