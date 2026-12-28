@@ -403,8 +403,6 @@ const authed = checkAuth(Astro.request);
 </style>
 
 <script>
-  import { upload } from '@vercel/blob/client';
-
   const $ = (id: string) => document.getElementById(id)!;
 
   // ── Auth ──────────────────────────────────────────────────────────────────
@@ -471,16 +469,31 @@ const authed = checkAuth(Astro.request);
   watchFile('logoFileInput', 'logoFileName');
   watchFile('photoFileInput', 'photoFileName');
 
-  // ── Upload to Vercel Blob ─────────────────────────────────────────────────
+  // ── Subir imágenes ─────────────────────────────────────────────────
   async function uploadFile(file: File, onProgress?: (pct: number) => void): Promise<string> {
-    const ext = file.name.split('.').pop() ?? 'bin';
-    const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-    const blob = await upload(filename, file, {
-      access: 'public',
-      handleUploadUrl: '/api/blob',
-      onUploadProgress: ({ percentage }) => onProgress?.(percentage),
-    });
-    return blob.url;
+    const form = new FormData();
+    form.append('file', await reducir(file));
+    onProgress?.(30);
+    const res = await fetch('/api/subir', { method: 'POST', body: form });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error ?? 'No se pudo subir la imagen.');
+    onProgress?.(100);
+    return data.url;
+  }
+
+  // Las fotos grandes se achican en el navegador antes de subirlas (el servidor acepta hasta 4 MB)
+  async function reducir(file: File): Promise<File> {
+    if (/svg|gif/.test(file.type) || file.size < 600_000) return file;
+    const img = await createImageBitmap(file).catch(() => { throw new Error('No se pudo abrir la imagen. Usa JPG, PNG o WebP.'); });
+    const escala = Math.min(1, 2000 / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * escala);
+    canvas.height = Math.round(img.height * escala);
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    // WebP conserva la transparencia de los logos; Safari no lo genera y entrega PNG
+    const blob = await new Promise<Blob | null>(ok => canvas.toBlob(ok, file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp', 0.86));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.' + blob.type.split('/')[1].replace('jpeg', 'jpg'), { type: blob.type });
   }
 
   // ── Videos ────────────────────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import sql from '../../../lib/db';
 import { Resend } from 'resend';
-import { put } from '@vercel/blob';
+import { guardarArchivo } from '../../../lib/almacen';
 
 export const POST: APIRoute = async ({ request }) => {
   const contentType = request.headers.get('content-type') ?? '';
@@ -14,13 +14,8 @@ export const POST: APIRoute = async ({ request }) => {
     const form = await request.formData();
     for (const [key, value] of form.entries()) {
       if (key === 'logo' && value instanceof File && value.size > 0) {
-        // Token explícito: sin él, el SDK usa BLOB_STORE_ID, que apunta a un store privado
         try {
-          const blob = await put(`onboarding/logo-${Date.now()}-${value.name}`, value, {
-            access: 'public',
-            token: import.meta.env.BLOB_READ_WRITE_TOKEN as string,
-          });
-          logoUrl = blob.url;
+          logoUrl = new URL(await guardarArchivo('logos', value), 'https://reclubcl.com').href;
         } catch (err) {
           console.error('Error al subir logo de onboarding:', err);
           data.logo_error = value.name;

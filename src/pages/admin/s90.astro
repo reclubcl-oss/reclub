@@ -342,8 +342,11 @@ async function loadClientDetail(id: string, container: HTMLElement) {
     e.preventDefault();
     const fd = new FormData(docForm);
     fd.append('client_id', id);
+    const archivo = fd.get('file');
+    if (archivo instanceof File && archivo.size > 4_300_000) { alert('El documento pesa más de 4 MB. Comprímelo e inténtalo de nuevo.'); return; }
     const uploadRes = await fetch('/api/s90/admin/upload-doc', { method: 'POST', body: fd });
-    const { url } = await uploadRes.json();
+    const { url, error } = await uploadRes.json().catch(() => ({ error: 'No se pudo subir el documento.' }));
+    if (!uploadRes.ok || !url) { alert(error ?? 'No se pudo subir el documento.'); return; }
     const name = (docForm.querySelector('input[name="name"]') as HTMLInputElement).value;
     await fetch(`/api/s90/admin/clients/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({ action: 'add_document', name, url }) });
